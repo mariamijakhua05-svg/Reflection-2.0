@@ -88,6 +88,12 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 @media (max-width: 999px) { .hot-sauce { left: 80vw; } }
 #scrollDown { position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 8px 26px; border-radius: 99px; background: white; color: #10203A; font-size: 28px; white-space: nowrap; pointer-events: none; animation: bounce 0.8s ease-in-out infinite alternate; }
 @keyframes bounce { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -8px); } }
+.note { transition: transform 0.3s; }
+.note:hover { transform: rotate(1.5deg) scale(1.06); }
+.slide:first-of-type .row img { animation: bob 1.6s ease-in-out infinite alternate; }
+.slide:first-of-type .row img:nth-child(2) { animation-delay: -0.5s; }
+.slide:first-of-type .row img:nth-child(3) { animation-delay: -1s; }
+@keyframes bob { from { transform: translateY(4px) rotate(-2deg); } to { transform: translateY(-12px) rotate(2deg); } }
     </style>
     </head><body>
     <section class="slide" style="background: #0A2A4a; color: white">
@@ -498,6 +504,35 @@ buildButton.insertAdjacentHTML("afterend", '<p id="tip">Now drag on the lime and
             confetti();
         }
     });
+});
+
+// ---- Snow that melts as you scroll, and a confetti finish ----
+const snow = document.createElement("div");
+snow.style.cssText = "position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 8; transition: opacity 0.4s";
+document.body.append(snow);
+for (let i = 0; i < 45; i++) {
+    const flake = document.createElement("div");
+    const size = 5 + Math.random() * 9;
+    flake.style.cssText = `position: absolute; top: -20px; left: ${Math.random() * 100}%; width: ${size}px; height: ${size}px; border-radius: 50%; background: white; opacity: 0.8`;
+    snow.append(flake);
+    flake.animate([{ transform: "translate(0, 0)" }, { transform: "translate(40px, 105vh)" }], { duration: 6000 + Math.random() * 7000, delay: -Math.random() * 13000, iterations: Infinity });
+}
+let finished = false;
+window.addEventListener("scroll", () => {
+    const done = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+    snow.style.opacity = Math.max(0, 1 - done * 5);
+    if (done > 0.97 && !finished) { finished = true; confetti(); }
+});
+
+// ---- Our No Name kits peek out of each meal ----
+[["hold", "kit-pasta-please"], ["build", "kit-totally-tacos"], ["drop", "kit-delicious-dumplings"]].forEach(([button, kit]) => {
+    const card = document.createElement("img");
+    card.src = `images/${kit}.png`;
+    card.alt = "Our team's No Name meal kit";
+    card.style.cssText = "grid-area: auto; position: absolute; right: 3vw; bottom: 0; width: 210px; margin: 0; z-index: 6; cursor: pointer; transform: translateY(62%) rotate(-4deg); transition: transform 0.4s";
+    card.addEventListener("pointerenter", () => { card.style.transform = "translateY(-8%) rotate(0deg) scale(1.15)"; });
+    card.addEventListener("pointerleave", () => { card.style.transform = "translateY(62%) rotate(-4deg)"; });
+    document.getElementById(button).closest("section").append(card);
 });
 </script>
 </body>
