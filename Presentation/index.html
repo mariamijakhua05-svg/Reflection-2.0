@@ -1,0 +1,371 @@
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Familjen+Grotesk&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; color: #10203A; font-family: "Familjen Grotesk", sans-serif; }
+        .slide { height: 100vh; display: none; place-content: center; text-align: center; padding: 0 8vw; box-sizing: border-box; }
+        .slide.active { display: grid; }
+        h1 { font-family: "Climate Crisis", sans-serif; font-weight: 400; font-size: min(7vw, 11vh); line-height: 1; margin: 0; }
+        p { font-family: "Nanum Pen Script", cursive; font-size: min(3.5vw, 5vh); margin: 20px 0 0; text-wrap: balance; }
+        img { max-width: 100%; max-height: 45vh; margin: 30px auto 0; }
+        .row { display: flex; justify-content: center; align-items: center; gap: 2vw; }
+        .row img { max-width: 24vw; max-height: 36vh; margin: 30px 0 0; }
+        #taco img { display: block; height: 17vh; margin: 12px auto 0; }
+        .slide { position: relative; }
+#frost { position: absolute; inset: 0; width: 100%; height: 100%; }
+button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0; border: 3px solid #10203A; border-radius: 99px; background: white; color: #10203A; cursor: pointer; }
+#taco img { position: relative; width: 28vh; height: auto; transition: transform 0.6s; }
+.built img:nth-child(1) { transform: translateY(14vh); }
+.built img:nth-child(2) { transform: translateY(5vh); }
+.built img:nth-child(3) { transform: translateY(-6vh); }
+#chicken { position: relative; width: min(70vw, 42vh); margin: 24px auto 0; }
+#chicken img { display: block; width: 100%; max-height: none; margin: 0; }
+#chicken #ice { position: absolute; inset: 0; }
+#thaw { width: min(70vw, 420px); height: 40px; margin: 12px auto 0; accent-color: #E8381F; cursor: pointer; }
+#hold { user-select: none; touch-action: none; }
+#pot { width: min(80vw, 78vh); margin: 34px auto 0; overflow: visible; }
+.flip { position: relative; cursor: pointer; transition: transform 0.6s; transform-style: preserve-3d; transform: perspective(900px); }
+.flipped { transform: perspective(900px) rotateY(180deg); }
+.front, .back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.back { transform: rotateY(180deg); }
+.kit { width: 25vw; height: 34vh; margin-top: 30px; display: grid; place-items: center; }
+.kit .front, .kit .back { grid-area: 1 / 1; position: relative; }
+.kit img { display: block; margin: 0; max-height: 34vh; }
+.clue { position: absolute; left: 27%; bottom: 4%; width: 32%; height: 13%; border: 4px solid transparent; border-radius: 50%; box-sizing: border-box; }
+.found { border-color: #D3261B; }
+.confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 20; pointer-events: none; animation: fall 2.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.hint .row:not(:has(.found)) .clue { animation: glow 0.8s infinite alternate; }
+@keyframes glow { to { border-color: #D3261B; } }
+#map { width: min(84vw, 105vh); margin: 24px auto 0; border: 5px solid #10203A; border-radius: 20px; }
+#map text { font: 700 22px "Familjen Grotesk", sans-serif; text-anchor: middle; pointer-events: none; }
+#mapText { min-height: 2.5em; }
+#line { stroke-dasharray: 1; animation: draw 3s ease-in-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.dot { fill: white; stroke: #10203A; stroke-width: 6; cursor: pointer; transition: r 0.2s; }
+.dot:hover, .dot.picked { r: 20px; fill: #FFD23F; }
+#nav { position: fixed; right: 20px; bottom: 16px; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 99px; background: white; color: #10203A; }
+#nav button { margin: 0; padding: 6px 18px; font-size: 18px; }
+#nav button:hover { background: #FFD23F; }
+    </style>
+    </head><body>
+    <section class="slide" style="background: #0A2A4a; color: white">
+        <h1>Best shared before perfect</h1>
+        <p>What three dinners taught me about taking ideas out of the freezer</p>
+        <div class="row">
+            <img src="images/box-monday.png" alt="Monday Meatballs box">
+            <img src="images/box-tuesday.png" alt="Tuesday Tacos box">
+            <img src="images/box-wednesday.png" alt="Wednesday Wonton Soup box">
+        </div>
+        <canvas id="frost"></canvas>
+    </section>
+
+    <section class="slide" style="background: #0A2A4A; color: white">
+        <h1>The chicken was still frozen</h1>
+        <div id="chicken">
+    <img src="images/chicken.png" alt="A chicken leg">
+    <img id="ice" src="images/chicken-in-ice.png" alt="The same chicken frozen in ice">
+</div>
+<p id="thawText">Drag the slider to thaw it</p>
+<input id="thaw" type="range" min="0" max="100" value="0" aria-label="Thaw the chicken">
+    </section>
+
+    <section class="slide" style="background: #1D55A5; color: white">
+        <h1>Monday Meatballs</h1>
+        <p>Rolled alone, one at a time</p>
+        <img src="images/idea-in-ice.png" alt="My sketch, Hold the idea, frozen in ice">
+        <p id="holdText">Press and hold to thaw my idea</p>
+<button id="hold">Hold the idea</button>
+    </section>
+
+    <section class="slide" style="background: #FF9A2E">
+        <h1>Tuesday Tacos</h1>
+        <p>Everyone builds their own, at one table</p>
+        <div id="taco">
+            <img src="images/taco-patricia.png" alt="My sketch of Purposeful Patricia">
+            <img src="images/taco-filling.png" alt="Taco filling">
+            <img src="images/taco-shell.png" alt="Taco shell">
+        </div>
+        <button id="build">Build it</button>
+    </section>
+
+    <section class="slide" style="background: #D3261B; color: white">
+        <h1>Wednesday Wonton Soup</h1>
+        <p>They float when they're ready</p>
+                    <svg id="pot" viewBox="0 0 600 300">
+    <rect x="20" y="60" width="560" height="225" rx="50" fill="#F7B93F" stroke="#10203A" stroke-width="8"/>
+    <path d="M10 60 H590" stroke="#10203A" stroke-width="16" stroke-linecap="round"/>
+    <path id="route" d="M90 10 C100 320 400 330 480 85" fill="none" stroke="#10203A" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round"/>
+    <image id="wonton" href="images/wonton-worried.png" x="35" y="-32" width="110" height="84"/>
+</svg>
+<p id="wontonText">Presentation day felt like this pot</p>
+<button id="drop">Drop it in</button>
+    </section>
+
+    <section class="slide" style="background: #A6DBF7">
+        <h1>How far I'd thawed</h1>
+        <p>My personal journey map</p>
+        <svg id="map" viewBox="0 0 900 430">
+    <rect width="900" height="144" fill="#D3261B"/>
+    <rect y="144" width="900" height="143" fill="#FF9A2E"/>
+    <rect y="287" width="900" height="143" fill="#E3F3F7"/>
+    <text x="20" y="36" fill="white" style="text-anchor: start">Hot: I shared it</text>
+    <text x="20" y="412" fill="#10203A" style="text-anchor: start">Frozen: I kept it to myself</text>
+    <polyline id="line" pathLength="1" fill="none" stroke="#10203A" stroke-width="9" stroke-linejoin="round"/>
+</svg>
+<p id="mapText">Click each dot to see what happened</p>
+    </section>
+
+    <section class="slide" style="background: #E3F3F7">
+        <h1>Keep refrigerated</h1>
+        <p>What my team made of it</p>
+  <div class="row">
+    <div class="flip kit">
+        <div class="front"><img src="images/box-monday.png" alt="My Monday Meatballs box"></div>
+        <div class="back"><img src="images/kit-pasta-please.png" alt="Our Pasta Please kit"><div class="clue"></div></div>
+    </div>
+    <div class="flip kit">
+        <div class="front"><img src="images/box-tuesday.png" alt="My Tuesday Tacos box"></div>
+        <div class="back"><img src="images/kit-totally-tacos.png" alt="Our Totally Tacos kit"><div class="clue"></div></div>
+    </div>
+    <div class="flip kit">
+        <div class="front"><img src="images/box-wednesday.png" alt="My Wednesday Wonton Soup box"></div>
+        <div class="back"><img src="images/kit-delicious-dumplings.png" alt="Our Delicious Dumplings kit"><div class="clue"></div></div>
+    </div>
+</div>
+<p id="kitText">Click each of my boxes</p>    </section>
+
+    <section class="slide" style="background: #F7F8F6">
+        <h1>The box on the high shelf</h1>
+        <p>Good ideas belong on the door</p>
+        <img src="images/coffee-cup-sketch.png" alt="My sketch with a coffee cup that says Good ideas get better together">
+    </section>
+       <nav id="nav">
+    <button id="back">Back</button>
+    <span id="count"></span>
+    <button id="next">Next</button>
+</nav>   
+    <script>
+    const slides = document.querySelectorAll(".slide");
+    let current = 0;
+    function show(n) {
+        current = Math.max(0, Math.min(n, slides.length - 1));
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === current);
+        });
+    }
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") show(current + 1);
+        if (event.key === "ArrowLeft") show(current - 1);
+    });
+
+    show(0);
+
+// ---- Frost you can wipe ----
+const frost = document.getElementById("frost");
+const brush = frost.getContext("2d");
+let last = null;
+
+function paintFrost() {
+    frost.width = window.innerWidth;
+    frost.height = window.innerHeight;
+
+    brush.fillStyle = "#DCEFF8";
+    brush.fillRect(0, 0, frost.width, frost.height);
+
+    brush.fillStyle = "white";
+    for (let i = 0; i < 3000; i++) {
+        brush.fillRect(Math.random() * frost.width, Math.random() * frost.height, 2, 2);
+    }
+
+    brush.globalCompositeOperation = "destination-out";
+    brush.font = '64px "Nanum Pen Script"';
+    brush.textAlign = "center";
+    brush.fillText("Go ahead, wipe the glass", frost.width / 2, 90);
+}
+
+frost.addEventListener("pointermove", (event) => {
+    if (last) {
+        brush.lineWidth = 220;
+        brush.lineCap = "round";
+        brush.beginPath();
+        brush.moveTo(last.x, last.y);
+        brush.lineTo(event.offsetX, event.offsetY);
+        brush.stroke();
+    }
+    last = { x: event.offsetX, y: event.offsetY };
+});
+
+frost.addEventListener("pointerleave", () => { last = null; });
+window.addEventListener("resize", paintFrost);
+
+paintFrost();
+document.fonts.ready.then(paintFrost);
+
+// ---- Build the taco ----
+const taco = document.getElementById("taco");
+const buildButton = document.getElementById("build");
+
+buildButton.addEventListener("click", () => {
+    const isBuilt = taco.classList.toggle("built");
+    buildButton.textContent = isBuilt ? "Take it apart" : "Build it";
+});
+
+// ---- Thaw the chicken ----
+const thaw = document.getElementById("thaw");
+const ice = document.getElementById("ice");
+const thawText = document.getElementById("thawText");
+const story = [
+    "Drag the slider to thaw it",
+    "He got home late and the kids were hungry",
+    "The plan was pasta with chicken. It was solid ice.",
+    "I do the same thing to my ideas"
+];
+
+thaw.addEventListener("input", () => {
+    ice.style.opacity = 1 - thaw.value / 100;
+    thawText.textContent = story[Math.ceil(thaw.value / 34)];
+});
+thaw.addEventListener("pointerup", () => thaw.blur());
+
+
+// ---- Hold the idea ----
+const idea = document.querySelector('img[src="images/idea-in-ice.png"]');
+const holdButton = document.getElementById("hold");
+const holdText = document.getElementById("holdText");
+let warmth = 0;
+let timer = null;
+
+function warmUp(amount) {
+    warmth = Math.max(0, Math.min(100, warmth + amount));
+    idea.style.filter = `blur(${(100 - warmth) / 12}px)`;
+    holdButton.style.background = `linear-gradient(90deg, #FFD23F ${warmth}%, white ${warmth}%)`;
+    if (warmth === 0 || warmth === 100) clearInterval(timer);
+    if (warmth === 100) holdText.textContent = "Then someone else suggested it. I already had that.";
+}
+
+holdButton.addEventListener("pointerdown", () => {
+    clearInterval(timer);
+    timer = setInterval(() => warmUp(2), 40);
+});
+window.addEventListener("pointerup", () => {
+    if (warmth > 0 && warmth < 100) {
+        clearInterval(timer);
+        timer = setInterval(() => warmUp(-4), 40);
+    }
+});
+warmUp(0);
+
+
+// ---- Drop the wonton ----
+const route = document.getElementById("route");
+const wonton = document.getElementById("wonton");
+const wontonText = document.getElementById("wontonText");
+let dropping = 0;
+
+function moveWonton(progress) {
+    const point = route.getPointAtLength(progress * route.getTotalLength());
+    wonton.setAttribute("x", point.x - 55);
+    wonton.setAttribute("y", point.y - 42);
+
+    let face = "worried";
+    let words = "Public speaking has always scared me";
+    if (progress > 0.45) { face = "unsure"; words = "Other people are probably nervous too"; }
+    if (progress > 0.9) { face = "calm"; words = "Then I started talking, and I floated"; }
+    wonton.setAttribute("href", `images/wonton-${face}.png`);
+    wontonText.textContent = words;
+}
+
+document.getElementById("drop").addEventListener("click", () => {
+    cancelAnimationFrame(dropping);
+    const start = performance.now();
+    function step(now) {
+        const progress = Math.max(0, Math.min(1, (now - start) / 5000));
+        moveWonton(progress);
+        if (progress < 1) dropping = requestAnimationFrame(step);
+    }
+    dropping = requestAnimationFrame(step);
+});
+
+// ---- Flip cards ----
+document.querySelectorAll(".flip").forEach((card) => {
+    card.addEventListener("click", () => {
+        card.classList.toggle("flipped");
+        if (document.querySelectorAll(".kit.flipped").length === 3) {
+            document.getElementById("kitText").textContent = "Now find and click the two words that surprised me. Hint: they're right beside Serves 4!";
+            setTimeout(() => document.body.classList.add("hint"), 3000);        }
+    });
+});
+
+// ---- The hidden clue ----
+document.querySelectorAll(".clue").forEach((clue) => {
+    clue.addEventListener("click", (event) => {
+        event.stopPropagation();
+        clue.classList.add("found");
+        document.getElementById("kitText").textContent = "Keep Refrigerated. Not frozen! Nobody has to wait for dinner to thaw.";
+        confetti();
+    });
+});
+
+// ---- Confetti ----
+function confetti() {
+    const colors = ["#A6DBF7", "#FF9A2E", "#D3261B", "#FFD23F", "#5DBB63"];
+    for (let i = 0; i < 90; i++) {
+        const bit = document.createElement("div");
+        bit.className = "confetti";
+        bit.style.left = Math.random() * 100 + "vw";
+        bit.style.background = colors[i % 5];
+        bit.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.append(bit);
+        setTimeout(() => bit.remove(), 4000);
+    }
+}
+
+// ---- The journey map ----
+// small y = top of the map (hot), big y = bottom (frozen)
+const stops = [
+    { x: 80,  y: 320, labelX: 80,  labelY: 362, name: "The brief",      color: "#10203A", story: "I was off on my own, collecting ideas" },
+    { x: 235, y: 225, labelX: 290, labelY: 267, name: "Field research", color: "#10203A", story: "Two Costcos, three interviews, one frozen chicken" },
+    { x: 390, y: 115, labelX: 390, labelY: 85,  name: "Personas",       color: "white",   story: "I brought Purposeful Patricia. Together we built Not Just a Mom Nancy." },
+    { x: 545, y: 350, labelX: 545, labelY: 392, name: "Testing ideas",  color: "#10203A", story: "I was too nervous to present mine. Then I heard it from someone else." },
+    { x: 690, y: 105, labelX: 670, labelY: 75,  name: "Prototype",      color: "white",   story: "The meal box made it into our final pitch" },
+    { x: 820, y: 60,  labelX: 815, labelY: 102, name: "Presentation",   color: "white",   story: "I floated, and it's the part I'm proudest of" }
+];
+
+const map = document.getElementById("map");
+const line = document.getElementById("line");
+line.setAttribute("points", stops.map((stop) => stop.x + "," + stop.y).join(" "));
+
+stops.forEach((stop) => {
+    map.insertAdjacentHTML("beforeend", `
+        <circle class="dot" cx="${stop.x}" cy="${stop.y}" r="14"/>
+        <text x="${stop.labelX}" y="${stop.labelY}" fill="${stop.color}">${stop.name}</text>
+    `);
+});
+
+document.querySelectorAll(".dot").forEach((dot, i) => {
+    dot.addEventListener("click", () => {
+        document.querySelectorAll(".dot").forEach((other) => other.classList.remove("picked"));
+        dot.classList.add("picked");
+        document.getElementById("mapText").textContent = stops[i].story;
+    });
+});
+
+// ---- Back and Next buttons ----
+document.getElementById("back").addEventListener("click", () => show(current - 1));
+document.getElementById("next").addEventListener("click", () => show(current + 1));
+
+function updateCount() {
+    document.getElementById("count").textContent = (current + 1) + " / " + slides.length;
+}
+document.addEventListener("click", updateCount);
+document.addEventListener("keydown", updateCount);
+updateCount();
+</script>
+</body>
+</html>
