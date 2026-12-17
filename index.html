@@ -51,11 +51,39 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 #nav { position: fixed; right: 20px; bottom: 16px; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 99px; background: white; color: #10203A; }
 #nav button { margin: 0; padding: 6px 18px; font-size: 18px; }
 #nav button:hover { background: #FFD23F; }
+.story { text-align: left; }
+.story p, .refs p { font: 400 clamp(16px, min(1.45vw, 2.6vh), 26px)/1.42 "Familjen Grotesk", sans-serif; margin: 12px 0 0; }
+.story b { font-size: 1.2em; }
+.note { background: #FFD23F; color: #10203A; padding: 12px 18px; box-shadow: 0 8px 14px rgba(16, 32, 58, 0.25); transform: rotate(-1deg); }
+.refs { text-align: left; max-width: 900px; margin: 24px auto 0; }
+.refs p { padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
+.refs a { color: inherit; }
+.slide.active { place-content: safe center; overflow: hidden auto; }
+@media (min-width: 1000px) {
+    .slide.active:has(.story) { grid-template-columns: 1fr 1fr; column-gap: 4vw; padding: 0 6vw; }
+    .slide:has(.story) > * { grid-column: 1; }
+    .slide:has(.story) > h1 { grid-column: 1 / -1; font-size: min(5vw, 9.5vh); margin-bottom: 10px; }
+    .slide:has(.story) > .story { grid-column: 2; grid-row: 2 / span 12; align-self: center; }
+    .slide:has(.story) #pot { width: min(40vw, 62vh); }
+}
+@media (max-width: 999px) { .slide.active:has(.story) { padding: 40px 8vw 90px; } }
+/* ---- Blog layout: one scrolling page ---- */
+.slide, .slide.active { display: grid; height: auto; min-height: 90vh; place-content: center; padding: 80px 6vw !important; overflow: clip; }
+.slide:first-of-type { height: 100vh; }
+#nav { display: none; }
+.about { font: 400 clamp(16px, min(1.45vw, 2.6vh), 26px)/1.42 "Familjen Grotesk", sans-serif; max-width: 46em; margin: 12px auto 0; }
+.story p { text-wrap: wrap; }
+#map { view-timeline: --map; }
+#line { animation-timeline: --map; animation-range: entry 50% cover 45%; }
+@media (min-width: 1000px) {
+    .slide:has(.story) { grid-template-columns: 1fr 1fr; column-gap: 4vw; }
+}
     </style>
     </head><body>
     <section class="slide" style="background: #0A2A4a; color: white">
         <h1>Best shared before perfect</h1>
         <p>What three dinners taught me about taking ideas out of the freezer</p>
+        <p>Mariami Venera Jakhua, RSM459</p>
         <div class="row">
             <img src="images/box-monday.png" alt="Monday Meatballs box">
             <img src="images/box-tuesday.png" alt="Tuesday Tacos box">
@@ -72,12 +100,23 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 </div>
 <p id="thawText">Drag the slider to thaw it</p>
 <input id="thaw" type="range" min="0" max="100" value="0" aria-label="Thaw the chicken">
+<div class="story">
+    <p>For our No Name project with Loblaw Agency, I asked a father about the worst dinner he'd made. I wrote his answer down as a finding about groceries. It was also a finding about me.</p>
+    <p>In my first blog, I drew myself clutching a light bulb above the words "hold the idea." I meant stand by it. In practice, I freeze it until it's perfect, then wonder why nobody has tasted it.</p>
+    <p>Here are three meals I finally took out.</p>
+</div>
     </section>
 
     <section class="slide" style="background: #1D55A5; color: white">
         <h1>Monday Meatballs</h1>
         <p>Rolled alone, one at a time</p>
         <img src="images/idea-in-ice.png" alt="My sketch, Hold the idea, frozen in ice">
+        <div class="story">
+    <p><b>Learning 1: Share it before it's ready</b></p>
+    <p>When the No Name brief arrived, I was off on my own, collecting ideas. One was a meal box for every weeknight, with a toy inside so kids would help cook. Then we tested our ideas on another team, and I was too nervous to present mine.</p>
+    <p>Nobody beat me to the idea. I just never served it.</p>
+    <p class="note"><b>So what?</b> I thought independence meant finishing before sharing. Next time I'll brainstorm together first and reflect alone after.</p>
+</div>
         <p id="holdText">Press and hold to thaw my idea</p>
 <button id="hold">Hold the idea</button>
     </section>
@@ -91,6 +130,12 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
             <img src="images/taco-shell.png" alt="Taco shell">
         </div>
         <button id="build">Build it</button>
+        <div class="story">
+    <p><b>Learning 2: Make room for every thinker</b></p>
+    <p>I brought my persona, Purposeful Patricia: an overworked parent who wants cooking to feel less like a chore. My teammates brought theirs. Together we built Not Just a Mom Nancy, and I wouldn't have found her alone.</p>
+    <p>But when talk went in circles, I checked out. Teammates bring different ways of thinking, not just different tasks (Bonchek &amp; Steele, 2015).</p>
+    <p class="note"><b>So what?</b> Before I push for a decision, I'll ask one more open question.</p>
+</div>
     </section>
 
     <section class="slide" style="background: #D3261B; color: white">
@@ -104,11 +149,18 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 </svg>
 <p id="wontonText">Presentation day felt like this pot</p>
 <button id="drop">Drop it in</button>
+<div class="story">
+    <p><b>Learning 3: Courage takes prep time</b></p>
+    <p>A wonton sinks before it floats. Once I started talking, presenting was less frightening than I'd imagined, and it's the part I'm proudest of.</p>
+    <p>But the rehearsal that made us feel ready also made me miss my 9 a.m. class.</p>
+    <p class="note"><b>So what?</b> Prep time belongs on the calendar, not on top of another class.</p>
+</div>
     </section>
 
     <section class="slide" style="background: #A6DBF7">
         <h1>How far I'd thawed</h1>
         <p>My personal journey map</p>
+        <p class="about">This shows how openly I shared my ideas at each step. The big drop is the day I kept mine to myself.</p>
         <svg id="map" viewBox="0 0 900 430">
     <rect width="900" height="144" fill="#D3261B"/>
     <rect y="144" width="900" height="143" fill="#FF9A2E"/>
@@ -123,6 +175,7 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
     <section class="slide" style="background: #E3F3F7">
         <h1>Keep refrigerated</h1>
         <p>What my team made of it</p>
+        <p class="about">Our final pitch to Loblaw Agency was called Family Meals (Family Not Included). My Tuesday Tacos came back as Totally Tacos, with a thank-you note inside for Nancy (Park et al., 2026).</p>
   <div class="row">
     <div class="flip kit">
         <div class="front"><img src="images/box-monday.png" alt="My Monday Meatballs box"></div>
@@ -143,8 +196,22 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
         <h1>The box on the high shelf</h1>
         <p>Good ideas belong on the door</p>
         <img src="images/coffee-cup-sketch.png" alt="My sketch with a coffee cup that says Good ideas get better together">
+        <div class="story">
+    <p>Patnaik and Becker (1999) describe a clerk struggling with boxes on a high shelf. It looks like the clerk needs a ladder. What the clerk needs is the boxes.</p>
+    <p>I kept asking for ladders: more time, more research, more polish. What I needed was to put my box on the table, even a little frozen in the middle. My team's final pitch had my Tuesday Tacos in it, as Totally Tacos (Park et al., 2026).</p>
+    <p>What surprised me was realizing how much I sometimes underestimate the value of my own contributions.</p>
+    <p class="note"><b>Dear future me,</b> when your boss asks about Design-Driven Innovation, start with the chicken. Look for the need, not the ladder. And thaw early.</p>
+</div>
     </section>
        <nav id="nav">
+        <section class="slide" style="background: #FFD23F">
+    <h1>References</h1>
+    <div class="refs">
+        <p>Bonchek, M., &amp; Steele, E. (2015, November 23). What kind of thinker are you? <i>Harvard Business Review</i>. <a href="https://hbr.org/2015/11/what-kind-of-thinker-are-you">https://hbr.org/2015/11/what-kind-of-thinker-are-you</a></p>
+        <p>Park, H., Li, J., Jakhua, M., Wang, S., &amp; Simoes, V. (2026). <i>Family meals (family not included)</i> [Unpublished class presentation]. Rotman Commerce, University of Toronto.</p>
+        <p>Patnaik, D., &amp; Becker, R. (1999). Needfinding: The why and how of uncovering people's needs. <i>Design Management Journal, 10</i>(2), 37–43. <a href="https://doi.org/10.1111/j.1948-7169.1999.tb00250.x">https://doi.org/10.1111/j.1948-7169.1999.tb00250.x</a></p>
+    </div>
+</section>
     <button id="back">Back</button>
     <span id="count"></span>
     <button id="next">Next</button>
