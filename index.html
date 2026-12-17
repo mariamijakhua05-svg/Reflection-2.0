@@ -78,6 +78,16 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 @media (min-width: 1000px) {
     .slide:has(.story) { grid-template-columns: 1fr 1fr; column-gap: 4vw; }
 }
+#heat { position: fixed; top: 0; left: 0; width: 100%; height: 12px; z-index: 30; background: linear-gradient(90deg, #A6DBF7, #FFD23F, #FF9A2E, #D3261B); clip-path: inset(0 100% 0 0); }
+#lens { display: none; position: fixed; width: 200px; height: 200px; border: 8px solid #10203A; border-radius: 50%; box-sizing: content-box; background: white no-repeat; transform: translate(-50%, -50%); pointer-events: none; z-index: 25; }
+.topping { position: absolute; top: 42vh; width: 12vh; margin: 0; cursor: grab; touch-action: none; user-select: none; z-index: 5; animation: wiggle 0.9s ease-in-out infinite alternate; }
+.lime { left: 7vw; }
+.hot-sauce { left: 36vw; width: 7vh; }
+.landed { animation: none; }
+@keyframes wiggle { from { rotate: -8deg; } to { rotate: 8deg; } }
+@media (max-width: 999px) { .hot-sauce { left: 80vw; } }
+#scrollDown { position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 8px 26px; border-radius: 99px; background: white; color: #10203A; font-size: 28px; white-space: nowrap; pointer-events: none; animation: bounce 0.8s ease-in-out infinite alternate; }
+@keyframes bounce { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -8px); } }
     </style>
     </head><body>
     <section class="slide" style="background: #0A2A4a; color: white">
@@ -90,6 +100,7 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
             <img src="images/box-wednesday.png" alt="Wednesday Wonton Soup box">
         </div>
         <canvas id="frost"></canvas>
+        <p id="scrollDown">Then scroll down ↓</p>
     </section>
 
     <section class="slide" style="background: #0A2A4A; color: white">
@@ -101,23 +112,22 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 <p id="thawText">Drag the slider to thaw it</p>
 <input id="thaw" type="range" min="0" max="100" value="0" aria-label="Thaw the chicken">
 <div class="story">
-    <p>For our No Name project with Loblaw Agency, I asked a father about the worst dinner he'd made. I wrote his answer down as a finding about groceries. It was also a finding about me.</p>
-    <p>In my first blog, I drew myself clutching a light bulb above the words "hold the idea." I meant stand by it. In practice, I freeze it until it's perfect, then wonder why nobody has tasted it.</p>
-    <p>Here are three meals I finally took out.</p>
-</div>
-    </section>
+    <p><b>Learning 1: Share it before it's ready</b></p>
+    <p>When the No Name brief arrived, I brainstormed alone. One idea was a weeknight meal box, with a toy inside so kids would help cook. But when we cross-checked ideas with another team, I was too nervous to present mine.</p>
+    <p>Then someone else suggested the toy. Why hadn't I said it? I was waiting for someone to tell me it was good enough. I underestimate my own contributions.</p>
+    <p class="note"><b>So what?</b> Self-doubt kept a good idea frozen. Next time I'll volunteer to present, even if I'm nervous.</p>
+</div>    </section>
 
     <section class="slide" style="background: #1D55A5; color: white">
         <h1>Monday Meatballs</h1>
         <p>Rolled alone, one at a time</p>
         <img src="images/idea-in-ice.png" alt="My sketch, Hold the idea, frozen in ice">
-        <div class="story">
-    <p><b>Learning 1: Share it before it's ready</b></p>
-    <p>When the No Name brief arrived, I was off on my own, collecting ideas. One was a meal box for every weeknight, with a toy inside so kids would help cook. Then we tested our ideas on another team, and I was too nervous to present mine.</p>
-    <p>Nobody beat me to the idea. I just never served it.</p>
-    <p class="note"><b>So what?</b> I thought independence meant finishing before sharing. Next time I'll brainstorm together first and reflect alone after.</p>
-</div>
-        <p id="holdText">Press and hold to thaw my idea</p>
+<div class="story">
+    <p><b>Learning 2: Make room for every thinker</b></p>
+    <p>I brought my persona, Purposeful Patricia: an overworked parent who wants cooking to feel less like a chore. Combined with my teammates' personas, she became Not Just a Mom Nancy. I wouldn't have found her alone.</p>
+    <p>But when talk went in circles, I checked out, because I value efficiency. I wanted to narrow ideas down while others were still opening them up (Spencer, 2019). What I heard as stalling was another way of thinking (Bonchek &amp; Steele, 2015).</p>
+    <p class="note"><b>So what?</b> Before I push for a decision, I'll ask one more open question.</p>
+</div>        <p id="holdText">Press and hold to thaw my idea</p>
 <button id="hold">Hold the idea</button>
     </section>
 
@@ -130,13 +140,12 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
             <img src="images/taco-shell.png" alt="Taco shell">
         </div>
         <button id="build">Build it</button>
-        <div class="story">
-    <p><b>Learning 2: Make room for every thinker</b></p>
-    <p>I brought my persona, Purposeful Patricia: an overworked parent who wants cooking to feel less like a chore. My teammates brought theirs. Together we built Not Just a Mom Nancy, and I wouldn't have found her alone.</p>
-    <p>But when talk went in circles, I checked out. Teammates bring different ways of thinking, not just different tasks (Bonchek &amp; Steele, 2015).</p>
-    <p class="note"><b>So what?</b> Before I push for a decision, I'll ask one more open question.</p>
-</div>
-    </section>
+<div class="story">
+    <p><b>Learning 3: Courage takes prep time</b></p>
+    <p>Public speaking has always scared me, because I picture one small mistake leaving the whole class laughing. So we rehearsed, even though it made me miss my 9 a.m. class.</p>
+    <p>Then I started talking. It was less frightening than I'd imagined, and it's the part I'm proudest of.</p>
+    <p class="note"><b>So what?</b> I don't need to be fearless. I need to prepare, and prep time belongs on the calendar.</p>
+</div>    </section>
 
     <section class="slide" style="background: #D3261B; color: white">
         <h1>Wednesday Wonton Soup</h1>
@@ -150,12 +159,10 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
 <p id="wontonText">Presentation day felt like this pot</p>
 <button id="drop">Drop it in</button>
 <div class="story">
-    <p><b>Learning 3: Courage takes prep time</b></p>
-    <p>A wonton sinks before it floats. Once I started talking, presenting was less frightening than I'd imagined, and it's the part I'm proudest of.</p>
-    <p>But the rehearsal that made us feel ready also made me miss my 9 a.m. class.</p>
-    <p class="note"><b>So what?</b> Prep time belongs on the calendar, not on top of another class.</p>
-</div>
-    </section>
+    <p>Patnaik and Becker (1999) describe a clerk struggling with boxes on a high shelf. They don't need a ladder. They need the boxes.</p>
+    <p>I kept asking for ladders: more time, more research, more polish. What I needed was to put my box on the table, even a little frozen in the middle. I started this course holding my ideas until they were perfect. I'm leaving it sharing them while they thaw.</p>
+    <p class="note"><b>Dear future me,</b> when your boss asks about Design-Driven Innovation, start with the chicken. Look for the need, not the ladder. And thaw early.</p>
+</div>    </section>
 
     <section class="slide" style="background: #A6DBF7">
         <h1>How far I'd thawed</h1>
@@ -209,9 +216,10 @@ button { font: inherit; font-size: 20px; padding: 12px 28px; margin: 24px auto 0
         <p>Bonchek, M., &amp; Steele, E. (2015, November 23). What kind of thinker are you? <i>Harvard Business Review</i>. <a href="https://hbr.org/2015/11/what-kind-of-thinker-are-you">https://hbr.org/2015/11/what-kind-of-thinker-are-you</a></p>
         <p>Park, H., Li, J., Jakhua, M., Wang, S., &amp; Simoes, V. (2026). <i>Family meals (family not included)</i> [Unpublished class presentation]. Rotman Commerce, University of Toronto.</p>
         <p>Patnaik, D., &amp; Becker, R. (1999). Needfinding: The why and how of uncovering people's needs. <i>Design Management Journal, 10</i>(2), 37–43. <a href="https://doi.org/10.1111/j.1948-7169.1999.tb00250.x">https://doi.org/10.1111/j.1948-7169.1999.tb00250.x</a></p>
+        <p>Spencer, J. (2019, February 18). <i>Convergent thinking versus divergent thinking</i> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=cmBf1fBRXms">https://www.youtube.com/watch?v=cmBf1fBRXms</a></p>
     </div>
 </section>
-<nav id="nav"></nav>
+<nav id="nav">
     <button id="back">Back</button>
     <span id="count"></span>
     <button id="next">Next</button>
@@ -433,6 +441,61 @@ function updateCount() {
 document.addEventListener("click", updateCount);
 document.addEventListener("keydown", updateCount);
 updateCount();
+
+// ---- Thermometer: warms up as you scroll ----
+const heat = document.createElement("div");
+heat.id = "heat";
+document.body.append(heat);
+window.addEventListener("scroll", () => {
+    const done = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+    heat.style.clipPath = `inset(0 ${100 - done * 100}% 0 0)`;
+});
+
+// ---- Magnifying glass on my sketch ----
+const cup = document.querySelector('img[src="images/coffee-cup-sketch.png"]');
+const lens = document.createElement("div");
+lens.id = "lens";
+document.body.append(lens);
+cup.addEventListener("pointermove", (event) => {
+    const box = cup.getBoundingClientRect();
+    lens.style.display = "block";
+    lens.style.left = event.clientX + "px";
+    lens.style.top = event.clientY + "px";
+    lens.style.backgroundImage = `url(${cup.src})`;
+    lens.style.backgroundSize = box.width * 2.5 + "px";
+    lens.style.backgroundPosition = `${100 - (event.clientX - box.left) * 2.5}px ${100 - (event.clientY - box.top) * 2.5}px`;
+});
+cup.addEventListener("pointerleave", () => { lens.style.display = "none"; });
+
+// ---- Drag toppings onto the taco ----
+buildButton.insertAdjacentHTML("afterend", '<p id="tip">Now drag on the lime and hot sauce</p>');
+["lime", "hot-sauce"].forEach((name) => {
+    const topping = document.createElement("img");
+    topping.src = `images/${name}.png`;
+    topping.alt = name;
+    topping.className = "topping " + name;
+    topping.draggable = false;
+    taco.closest("section").append(topping);
+
+    let x = 0, y = 0, dragging = false;
+    topping.addEventListener("pointerdown", (event) => { dragging = true; topping.setPointerCapture(event.pointerId); });
+    topping.addEventListener("pointermove", (event) => {
+        if (!dragging) return;
+        x += event.movementX;
+        y += event.movementY;
+        topping.style.translate = `${x}px ${y}px`;
+    });
+    topping.addEventListener("pointerup", (event) => {
+        dragging = false;
+        const plate = taco.getBoundingClientRect();
+        const landed = event.clientX > plate.left && event.clientX < plate.right && event.clientY > plate.top && event.clientY < plate.bottom;
+        topping.classList.toggle("landed", landed);
+        if (document.querySelectorAll(".landed").length === 2) {
+            document.getElementById("tip").textContent = "Better with everyone's toppings";
+            confetti();
+        }
+    });
+});
 </script>
 </body>
 </html>
