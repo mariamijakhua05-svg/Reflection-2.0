@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Showing Planner</title>
+        <style>
+    :root {
+        --page: #F1F5F3;
+        --ink: #17302B;
+        --main: #1F6F5C;
+        --line: #BFD4CB;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 24px;
+    }
+    h1 { font-size: 40px; letter-spacing: -1px; margin: 0 0 24px; }
+    gmp-place-autocomplete {
+        
+        color-scheme: light;
+        font-family: Arial, sans-serif;
+        border: 2px solid var(--main);
+        border-radius: 12px;
+    }
+
+    #list { list-style: none; counter-reset: stop; margin: 40px 0 0; padding: 0; }
+    #list:empty::after { content: "Pick an address to add your first showing."; }
+    li { counter-increment: stop; position: relative; padding: 0 0 40px 56px; }
+    li::before {
+        content: counter(stop);
+        position: absolute; left: 0; top: 0;
+        width: 36px; line-height: 36px;
+        border-radius: 50%;
+        background: var(--main); color: white;
+        text-align: center; font-weight: bold;
+    }
+    li:not(:last-child)::after {
+        content: "";
+        position: absolute; left: 17px; top: 44px; bottom: 8px;
+        width: 2px;
+        background: var(--line);
+    }
+
+    h2 { font-size: 20px; line-height: 1.3; margin: 0 0 16px; padding-top: 5px; }
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 18px 20px;
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+    }
+    .features p { margin: 0; font-size: 13px; color: var(--main); }
+    .features span { display: block; margin-top: 4px; font-size: 17px; color: var(--ink); }
+
+    .actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+    button {
+        font: bold 14px Arial, sans-serif;
+        background: var(--main); color: white;
+        border: 2px solid var(--main); border-radius: 8px;
+        padding: 9px 16px;
+        cursor: pointer;
+    }
+    button.remove { background: none; color: var(--main); }
+    button.thumb { background: white; border-color: var(--line); padding: 3px; cursor: zoom-in; }
+    .thumb canvas { display: block; width: 48px; }
+
+    dialog { width: min(900px, 92vw); height: 92vh; padding: 0; border: 0; border-radius: 12px; }
+    dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+    dialog canvas { display: block; width: 100%; }
+    dialog button { position: sticky; top: 12px; float: right; margin: 12px; }
+        #addPdf { margin-top: 12px; }
+           #plan { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-top: 24px; }
+    label { font-size: 13px; color: var(--main); }
+    select {
+        display: block; margin-top: 4px;
+        font: 16px Arial, sans-serif;
+        color: var(--ink); background: white;
+        border: 2px solid var(--line); border-radius: 8px;
+        padding: 8px 12px;
+    }
+    #planNote { font-weight: bold; }
+    .small { font-size: 13px; }
+    .times { display: flex; align-items: end; gap: 20px; margin-bottom: 16px; }
+    .times strong { font-size: 20px; padding-bottom: 8px; }
+    .leg { margin-top: 28px; font-size: 15px; line-height: 1.7; }
+    .chosen { font-weight: bold; }
+    .late { color: #B3261E; font-weight: bold; } 
+        #days { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    #route:not(:empty) { background: white; border-radius: 12px; padding: 20px; }
+    #route p { margin: 0 0 10px; line-height: 1.4; }
+        #map { display: none; height: 380px; border-radius: 12px; margin-bottom: 16px; }
+            #paste {
+        display: block; box-sizing: border-box;
+        width: 100%; height: 90px; margin: 16px 0 8px; padding: 12px;
+        font: 15px Arial, sans-serif; color: var(--ink);
+        background: white; border: 2px solid var(--line); border-radius: 12px;
+        resize: vertical;
+    }
+    </style>
+    </head>
+    <body>
+        <h1>Today's Showings</h1>
+        <div id="days"></div>
+        <!-- YOUR TURN 1: a text box and an Add button-->
+         <gmp-place-autocomplete id="address" included-region-codes="ca" placeholder="Type an address"></gmp-place-autocomplete>
+         <button id="addPdf" onclick="addFromPdf()">Add from PDF</button>
+         <textarea id="paste" placeholder="Or paste a listing from REALM here"></textarea>
+<button onclick="addFromPaste()">Add from paste</button>
+         <div id="plan">
+    <label>Start my day at <select id="startTime"></select></label>
+    <label>Travel by
+        <select id="planMode">
+            <option>Car</option>
+            <option>Transit</option>
+            <option>Walking</option>
+        </select>
+    </label>
+    <button onclick="planDay()">Plan my day</button>
+</div>
+<p id="planNote"></p>
+<p class="small">Walking routes may be missing clear sidewalks or pedestrian paths.</p>
+<div id="map"></div>
+<div id="route"></div>
+         <ol id="list"></ol>
+         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+         <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAmFuLZMG9eE2WiYaTcRg0U2WB_2dSQ3GY&libraries=places" defer></script>
+         <script>
+            const showings = []; 
+            const details =[
+                "Bedrooms", 
+                "Bathrooms", 
+                "Parkings", 
+                "Square Footage", 
+                "Days on Market (DOM)", 
+                "Portion for Lease",
+                "Furnished or Not", 
+                "Possession Date", 
+                "What's Included (Utilities)", 
+            ]
+
+               const box = document.getElementById("address");
+               box.addEventListener("gmp-select", addShowing); 
+
+               async function addShowing(event) {
+                const place= event.placePrediction.toPlace(); 
+                await place.fetchFields ({fields: ["formattedAddress", "location"]}); 
+                showings.push({ address:place.formattedAddress, location: place.location}); 
+                box.value= ""; 
+                drawList(); 
+               }
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const labels = {
+    "Bedrooms": ["BEDS", "above"],
+    "Bathrooms": ["BATHS", "above"],
+    "Parkings": ["TOT PRK SPCS", "above"],
+    "Square Footage": ["SQFT", "above"],
+    "Days on Market (DOM)": ["DOM", "above"],
+    "Portion for Lease": ["PORTION FOR LEASE", "right"],
+    "What's Included (Utilities)": ["INCLUDED IN LEASE", "below"],
+    "Furnished or Not": ["FURNISHED", "right"],
+    "Possession Date": ["POSSESSION DATE", "right"],
+};
+
+async function readPdf(file, showing) {
+    const data = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise;
+    const words = [];
+    for (let page = 1; page <= pdf.numPages; page++) {
+        const content = await (await pdf.getPage(page)).getTextContent();
+        for (const item of content.items) {
+            if (/\w/.test(item.str)) {
+                words.push({ text: item.str.trim(), page: page, x: item.transform[4], y: item.transform[5], width: item.width });
+            }
+        }
+    }
+    for (const detail in labels) {
+        showing[detail] = findValue(words, labels[detail][0], labels[detail][1]);
+    }
+    showing.pdf = pdf;
+showing.thumb = await drawPage(pdf, 1, 200);
+    const type = findValue(words, "POSSESSION TYPE", "right");
+    const date = showing["Possession Date"];
+    if (type !== "Not found") {
+        showing["Possession Date"] = date === "Not found" ? type : type + ", " + date;
+    }
+    showing.unit = findUnit(words);
+    if (!showing.address || showing.fromPdf) {
+    showing.address = findAddress(words, showing.unit);
+    showing.location = showing.address;
+    showing.fromPdf = true;
+}
+if (!showings.includes(showing)) showings.push(showing);
+    showing.ready = true;
+    drawList();
+}
+
+function findValue(words, label, where) {
+    const spot = words.find(word => word.text === label);
+    if (!spot) return "Not found";
+
+    if (where === "below") {
+        const found = [];
+        for (const word of words.slice(words.indexOf(spot) + 1)) {
+            if (word.text === word.text.toUpperCase()) break;
+            found.push(word.text);
+        }
+        return found.join(", ") || "Not found";
+    }
+
+    const value = words.find(word => {
+        if (word.page !== spot.page) return false;
+        const across = word.x - spot.x;
+        const up = word.y - spot.y;
+        if (where === "above") return Math.abs(across) < 4 && up > 4 && up < 25;
+        const gap = across - spot.width;
+        return Math.abs(up) < 4 && gap > 0 && gap < 30;
+    });
+    return value ? value.text : "Not found";
+}
+
+function findUnit(words) {
+    const beds = words.find(word => word.text === "BEDS");
+    if (!beds) return "";
+    const lines = words
+        .filter(word => word.page === beds.page && Math.abs(word.x - beds.x) < 3 && word.y > beds.y)
+        .sort((a, b) => b.y - a.y)
+        .map(word => word.text);
+    const title = lines[0].includes(",") ? lines[0] : lines[0] + " " + lines[1];
+
+    const marked = title.match(/(?:#|\b(?:Unit|Apt|Suite)\b)[\s#.]*(\w+)/i);
+    if (marked) return marked[1];
+
+    const front = title.match(/^(\w+)\s*-\s*\d+\w*\s/);
+    if (front) return front[1];
+
+    const street = title.split(",")[0];
+    if (/\b(?:Highway|Hwy|Line|Concession|Regional Rd|County Rd)\s+\d+$/i.test(street)) return "";
+    const end = street.match(/\s([A-Z]{0,4}\d+[A-Z]?|Upper|Lower|Main|Bsmt|Basement|Rear)$/i);
+    return end ? end[1] : "";
+}
+
+function removeShowing(showing) {
+    const spot = showings.indexOf(showing);
+    // YOUR TURN 8: take it out of showings, then redraw the list
+    showings.splice(spot, 1); 
+    drawList();
+    planDay();
+}
+
+function makeButton(text, action) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.onclick = action;
+    return button;
+}
+
+async function drawPage(pdf, number, width) {
+    const page = await pdf.getPage(number);
+    const scale = width / page.getViewport({ scale: 1 }).width;
+    const viewport = page.getViewport({ scale: scale });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+    return canvas;
+}
+
+async function openPdf(pdf) {
+    const viewer = document.createElement("dialog");
+    viewer.appendChild(makeButton("Close", () => viewer.close()));
+    viewer.onclose = () => viewer.remove();
+    document.body.appendChild(viewer);
+    viewer.showModal();
+    for (let number = 1; number <= pdf.numPages; number++) {
+        viewer.appendChild(await drawPage(pdf, number, 1400));
+    }
+}
+function addFromPdf() {
+    const upload = document.createElement("input");
+    upload.type = "file";
+    upload.accept = ".pdf";
+    upload.multiple = true;
+    upload.onchange = async () => {
+        for (const file of upload.files) {
+            try {
+                await readPdf(file, {});
+            } catch (error) {
+                console.error(error);
+                alert(file.name + " couldn't be read. Please choose a listing PDF from REALM.");
+            }
+        }
+    };
+    upload.click();
+}
+
+function findAddress(words, unit) {
+    const beds = words.find(word => word.text === "BEDS");
+    if (!beds) throw new Error("No listing found in this PDF");
+    const lines = words
+        .filter(word => word.page === beds.page && Math.abs(word.x - beds.x) < 3 && word.y > beds.y)
+        .sort((a, b) => b.y - a.y)
+        .map(word => word.text);
+    const title = lines[0].includes(",") ? lines[0] : lines[0] + " " + lines[1];
+    const parts = title.split(",");
+    const city = parts.pop().replace(/ [CEW]\d\d$/, "").trim();
+    let street = parts.join(",").trim();
+    if (unit) {
+        const front = new RegExp("^#?" + unit + "\\s*-\\s*(?=\\d)", "i");
+        const end = new RegExp("[\\s,]*(#|Unit|Apt|Suite)?[\\s#.]*" + unit + "$", "i");
+        street = front.test(street) ? street.replace(front, "") : street.replace(end, "");
+    }
+    const found = lines.join(" ").match(/[A-Z]\d[A-Z] ?\d[A-Z]\d/);
+    const postal = found ? found[0] : "";
+    // YOUR TURN 10: send back the full address
+   return street + ", " + city + ", ON " + postal;
+}
+const visitLength = 30; // minutes spent at each showing
+const modes = { "Car": "DRIVING", "Transit": "TRANSIT", "Walking": "WALKING" };
+const trips = {};
+const startPicker = document.getElementById("startTime");
+const modePicker = document.getElementById("planMode");
+addTimes(startPicker);
+startPicker.value = 10 * 60;
+modePicker.onchange = drawList;
+
+function clock(minutes) {
+    const hour = Math.floor(minutes / 60) % 24;
+    const minute = String(minutes % 60).padStart(2, "0");
+    return (hour % 12 || 12) + ":" + minute + (hour < 12 ? " AM" : " PM");
+}
+
+function howLong(minutes) {
+    if (minutes < 60) return minutes + " min";
+    return Math.floor(minutes / 60) + " h " + (minutes % 60) + " min";
+}
+
+function addTimes(picker) {
+    for (let minutes = 8 * 60; minutes <= 21 * 60; minutes += 15) {
+        picker.appendChild(new Option(clock(minutes), minutes));
+    }
+}
+
+// The planned time and the booked-time menu on each showing
+function makeTimes(showing) {
+    const row = document.createElement("div");
+    row.className = "times";
+    if (showing.start) {
+        const plan = document.createElement("strong");
+        plan.textContent = clock(showing.start) + " to " + clock(showing.start + visitLength);
+        if (showing.time && showing.start > showing.time) {
+            plan.textContent += " (" + howLong(showing.start - showing.time) + " late)";
+            plan.className = "late";
+        }
+        row.appendChild(plan);
+    }
+    const label = document.createElement("label");
+    label.textContent = "Booked time";
+    const picker = document.createElement("select");
+    picker.appendChild(new Option("Any time", ""));
+    addTimes(picker);
+    picker.value = showing.time || "";
+    picker.onchange = () => {
+        showing.time = Number(picker.value);
+        for (const other of showings) other.start = 0;
+        showings.sort((a, b) => (a.time || 9999) - (b.time || 9999));
+        drawList();
+    };
+    label.appendChild(picker);
+    row.appendChild(label);
+    return row;
+}
+
+// Asks Google how long a trip takes, and remembers the answer
+async function getTrip(from, to, name) {
+    if (from.address === to.address) return { minutes: 0, km: "0.0" };
+    const key = [from.address, to.address].sort().join(" | ") + name + (name === "Transit" ? startPicker.value : "");
+    if (!trips[key]) {
+        const request = {
+            origin: from.location || from.address,
+            destination: to.location || to.address,
+            travelMode: modes[name],
+            fields: ["durationMillis", "distanceMeters"],
+        };
+        if (name === "Transit") {
+            const leave = new Date();
+            leave.setHours(0, Number(startPicker.value), 0, 0);
+            request.departureTime = leave;
+        }
+        const { Route } = await google.maps.importLibrary("routes");
+        const route = (await Route.computeRoutes(request)).routes[0];
+        trips[key] = {
+            minutes: Math.ceil(route.durationMillis / 60000),
+            km: (route.distanceMeters / 1000).toFixed(1),
+        };
+    }
+    return trips[key];
+}
+
+// The travel times between one showing and the next
+function makeLeg(from, to) {
+    const leg = document.createElement("div");
+    leg.className = "leg";
+    for (const name in modes) {
+        const line = document.createElement("div");
+        line.textContent = name + ": checking...";
+        if (name === modePicker.value) line.className = "chosen";
+        leg.appendChild(line);
+        getTrip(from, to, name).then(trip => {
+            line.textContent = name + ": " + howLong(trip.minutes) + ", " + trip.km + " km";
+            const leaving = (from.start || from.time) + visitLength;
+            const arriving = to.start || to.time;
+            if (name === modePicker.value && arriving && leaving + trip.minutes > arriving) {
+                line.textContent += " (not enough time)";
+                line.className = "late";
+            }
+        }).catch(error => {
+            console.error(error);
+            line.textContent = name + ": not available";
+        });
+    }
+    return leg;
+}
+
+// Tries every order and keeps the best one
+function bestOrder(travel) {
+    const booked = showings.map(showing => showing.time).filter(time => time);
+    const dayStart = Math.min(Number(startPicker.value), ...booked);
+    let best = { score: Infinity };
+    function tryNext(order, starts, free, late, moving) {
+                const score = late * 100000 + moving * 3 + free;
+        if (score >= best.score) return;
+        if (order.length === showings.length) {
+            best = { score, order, starts, free, late, moving };
+            return;
+        }
+        for (let next = 0; next < showings.length; next++) {
+            if (order.includes(next)) continue;
+            const trip = order.length ? travel[order[order.length - 1]][next] : 0;
+            const arrive = free + trip;
+            const time = showings[next].time;
+            const start = time ? Math.max(arrive, time) : Math.ceil(arrive / 15) * 15;
+            tryNext([...order, next], [...starts, start], start + visitLength,
+                late + (time ? start - time : 0), moving + trip);
+        }
+    }
+    tryNext([], [], dayStart, 0, 0);
+    return best;
+}
+
+async function planDay() {
+    const note = document.getElementById("planNote");
+    if (showings.length < 2 || showings.length > 10) {
+        note.textContent = "Add between 2 and 10 showings to plan a day.";
+        return;
+    }
+    note.textContent = "Checking travel times...";
+    try {
+        const travel = showings.map(() => []);
+        for (let a = 0; a < showings.length; a++) {
+            for (let b = a + 1; b < showings.length; b++) {
+                                const trip = await getTripOrGuess(showings[a], showings[b]);
+                
+                travel[a][b] = travel[b][a] = trip.minutes;
+            }
+        }
+        const best = bestOrder(travel);
+        const planned = best.order.map((place, stop) => {
+            showings[place].start = best.starts[stop];
+            return showings[place];
+        });
+        showings.splice(0, showings.length, ...planned);
+        drawList();
+        note.textContent = "Finished by " + clock(best.free) + ", with " + howLong(best.moving) + " of travel."
+            + (best.late ? " You can't make every booked time, so check the ones in red." : "");
+    } catch (error) {
+        console.error(error);
+        note.textContent = "Google couldn't give the travel times, so the order hasn't changed.";
+    }
+}
+const savedDays = {};
+let day = new Date().toLocaleDateString("en-US", { weekday: "long" });
+
+function pickDay(newDay) {
+    savedDays[day] = [...showings];
+    day = newDay;
+    showings.splice(0, showings.length, ...(savedDays[day] || []));
+    document.querySelector("h1").textContent = day + "'s Showings";
+    document.getElementById("planNote").textContent = "";
+    drawList();
+}
+function drawDays() {
+    const row = document.getElementById("days");
+    for (let ahead = 0; ahead < 7; ahead++) {
+        const date = new Date();
+        date.setDate(date.getDate() + ahead);
+        const name = date.toLocaleDateString("en-US", { weekday: "long" });
+               const button = makeButton(name, () => pickDay(name));
+        row.appendChild(button);
+    }
+}
+drawDays();
+let googleProblem = "";
+
+async function getTripOrGuess(from, to) {
+    try {
+        const trip = await getTrip(from, to, modePicker.value);
+        googleProblem = "";
+        return trip;
+    } catch (error) {
+        console.error(error);
+        googleProblem = error.message;
+        return { minutes: 20 };
+    }
+}
+
+function showRoute() {
+    const route = document.getElementById("route");
+    route.innerHTML = "";
+    if (!showings.every(showing => showing.start)) return;
+    showings.forEach((showing, place) => {
+        const line = document.createElement("p");
+        const unit = showing.unit ? "Unit " + showing.unit + ", " : "";
+        line.textContent = "Showing " + (place + 1) + " - " + unit + showing.address
+            + " - " + clock(showing.start) + " to " + clock(showing.start + visitLength);
+        route.appendChild(line);
+    });
+    if (googleProblem) {
+        const warning = document.createElement("p");
+        warning.className = "late";
+        warning.textContent = "This isn't the best order yet. Google didn't give travel times, so it allows 20 min between showings. Reason: " + googleProblem;
+        route.appendChild(warning);
+    }
+}
+let map;
+let mapPins = [];
+let mapLines = [];
+let mapStops = "";
+
+async function showMap() {
+    const box = document.getElementById("map");
+    const planned = showings.length >= 2 && showings.every(showing => showing.start);
+    box.style.display = planned ? "block" : "none";
+    const stops = showings.map(showing => showing.location || showing.address);
+    const key = JSON.stringify(stops);
+    if (!planned || key === mapStops) return;
+    mapStops = key;
+    try {
+        const [{ Map }, { Route }, { PinElement }] = await Promise.all([
+            google.maps.importLibrary("maps"),
+            google.maps.importLibrary("routes"),
+            google.maps.importLibrary("marker"),
+        ]);
+        const { routes } = await Route.computeRoutes({
+            origin: stops[0],
+            destination: stops[stops.length - 1],
+            intermediates: stops.slice(1, -1).map(stop => ({ location: stop })),
+            travelMode: "DRIVING",
+            fields: ["path", "legs", "viewport"],
+        });
+        if (key !== mapStops) return; // the plan changed while we waited
+
+        if (!map) map = new Map(box, { mapId: "DEMO_MAP_ID", mapTypeControl: false, streetViewControl: false });
+        mapPins.forEach(pin => pin.map = null);
+        mapLines.forEach(line => line.setMap(null));
+
+        const route = routes[0];
+        mapLines = route.createPolylines();
+        mapLines.forEach(line => line.setMap(map));
+        const pins = await route.createWaypointAdvancedMarkers((options, details) => ({
+            ...options,
+            map: map,
+            title: "Showing " + (details.index + 1) + " - " + showings[details.index].address,
+            content: new PinElement({
+                glyphText: String(details.index + 1),
+                glyphColor: "white",
+                background: "#1F6F5C",
+                borderColor: "#17302B",
+            }),
+        }));
+        if (key !== mapStops) { pins.forEach(pin => pin.map = null); return; }
+        mapPins = pins;
+        map.fitBounds(route.viewport);
+    } catch (error) {
+        console.error(error);
+        mapStops = "";
+        box.style.display = "none";
+        const problem = document.createElement("p");
+        problem.className = "late";
+        problem.textContent = "The map couldn't load. Reason: " + error.message;
+        document.getElementById("route").appendChild(problem);
+    }
+}
+// ---- Reading a listing pasted from REALM ----
+// Each detail: the names REALM might use for it, and what its answer looks like
+const pasteLabels = {
+    "Bedrooms": [["beds", "bedrooms", "bed"], /^\d+(\s*\+\s*\d+)?$/],
+    "Bathrooms": [["baths", "bathrooms", "washrooms", "bath"], /^\d+(\.\d)?$/],
+    "Parkings": [["tot prk spcs", "total parking spaces", "parking spaces", "total parking", "parking"], /^\d+(\.\d)?$/],
+    "Square Footage": [["sqft", "square footage", "square feet", "approx square footage"], /^[<>]?\s*\d[\d,]*(\s*-\s*\d[\d,]*)?\s*\+?$/],
+    "Days on Market (DOM)": [["dom", "days on market"], /^\d+$/],
+    "Portion for Lease": [["portion for lease"], /[a-z]/],
+    "Furnished or Not": [["furnished"], /^(yes|no|unfurnished|((partially|partly|fully) )?furnished|partial(ly)?)$/i],
+    "Possession Date": [["possession date"], /\d|[a-z]|^TB[AD]$/],
+    "What's Included (Utilities)": [["included in lease", "utilities included", "inclusions"], /[a-z]/],
+};
+
+// Other headings REALM uses, so they're never mistaken for answers
+const pasteHeadings = new Set([
+    "rooms", "kitchens", "possession type", "closing date", "pin#", "arn#",
+    "seller/landlord name", "contact after expired", "credit check", "holdover", "employment letter",
+    "lease term", "rental application required", "status", "occupancy", "% dif",
+    "permission to advertise", "references required", "deposit required", "property type", "style",
+    "year built exact", "year built source", "fronting on", "lot size", "lot size source",
+    "dir/cross st", "directions", "a/c", "central vac", "heating type", "heating source",
+    "sewers", "laundry features", "survey type", "area", "exterior", "roof", "foundation",
+    "garage type", "garage parking spaces", "parking drive spaces",
+    "area influences", "link", "family room", "fireplace/stv", "municipality", "community",
+    "waterfront", "showing requirements", "leased", "list", "original list", "contract date",
+    "expiry date", "last update", "sold date", "appointments", "phased in tax", "assessed value",
+    "brokerage", "features", "interior features", "special designations", "washroom info",
+]);
+for (const detail in pasteLabels) pasteLabels[detail][0].forEach(name => pasteHeadings.add(name));
+
+function isHeading(line) {
+    return line !== undefined && pasteHeadings.has(line.toLowerCase().replace(/:$/, ""));
+}
+
+function patternFor(line) {
+    for (const detail in pasteLabels) {
+        if (pasteLabels[detail][0].includes(line.toLowerCase().replace(/:$/, ""))) return pasteLabels[detail][1];
+    }
+    return /./;
+}
+
+// Some pages put the answer under its heading, others above it.
+// Look at the whole group of headings around this one and see which way fits better.
+function answerAbove(lines, spot) {
+    let first = spot;
+    let last = spot;
+    while (isHeading(lines[first - 2])) first -= 2;
+    while (isHeading(lines[last + 2])) last += 2;
+    let above = 0;
+    let below = 0;
+    for (let place = first; place <= last; place += 2) {
+        const pattern = patternFor(lines[place]);
+        if (lines[place - 1] !== undefined && !isHeading(lines[place - 1]) && pattern.test(lines[place - 1])) above++;
+        if (lines[place + 1] !== undefined && !isHeading(lines[place + 1]) && pattern.test(lines[place + 1])) below++;
+    }
+    return above > below;
+}
+
+function findPasted(lines, names, pattern) {
+    const fits = text => text !== undefined && text !== "" && pattern.test(text);
+    for (const name of names) {
+        for (let spot = 0; spot < lines.length; spot++) {
+            const line = lines[spot];
+            const lower = line.toLowerCase();
+            if (lower.startsWith(name + ":") || lower.startsWith(name + " ")) {   // "Beds: 4" or "Beds 4"
+                const answer = line.slice(name.length).replace(/^\s*:?\s*/, "");
+                if (answer.length <= 40 && fits(answer)) return answer;
+            }
+            if (lower.endsWith(" " + name)) {                                      // "4 Beds"
+                const answer = line.slice(0, -name.length).trim();
+                if (answer.length <= 40 && fits(answer)) return answer;
+            }
+            if (lower.replace(/:$/, "") !== name) continue;         // "Beds" on its own line
+            const answer = answerAbove(lines, spot) ? lines[spot - 1] : lines[spot + 1];
+            if (fits(answer) && !isHeading(answer)) return answer;
+        }
+    }
+    return "Not found";
+}
+
+function unitFromStreet(street) {
+    const marked = street.match(/(?:#|\b(?:Unit|Apt|Suite)\b)[\s#.]*(\w+)/i);
+    if (marked) return marked[1];
+    const front = street.match(/^(\w+)\s*-\s*\d+\w*\s/);
+    if (front) return front[1];
+    if (/\b(?:Highway|Hwy|Line|Concession|Regional Rd|County Rd)\s+\d+$/i.test(street)) return "";
+    const end = street.match(/\s([A-Z]{0,4}\d+[A-Z]?|Upper|Lower|Main|Bsmt|Basement|Rear)$/i);
+    return end ? end[1] : "";
+}
+
+function findPastedAddress(lines) {
+    for (let spot = 0; spot < lines.length; spot++) {
+        if (!/^(#|(unit|apt|suite)\s)?\s*\w*\s*-?\s*\d+[a-z]?\s+[a-z]/i.test(lines[spot])) continue;
+        const near = lines.slice(spot, spot + 4).join(" ");
+        const found = near.match(/[A-Z]\d[A-Z] ?\d[A-Z]\d/);
+        const postal = found ? found[0].replace(/^(...) ?(...)$/, "$1 $2") : "";
+        const parts = lines[spot].split(",").map(part => part.trim());
+        while (parts.length > 2 && /^(ON|Ontario)\b|[A-Z]\d[A-Z]/.test(parts[parts.length - 1])) parts.pop();
+        if (parts.length < 2) {
+            if (!postal || lines[spot + 1] === undefined) continue;
+            parts.push(lines[spot + 1].split(",")[0]);              // city on the next line
+        }
+        const city = parts.pop().replace(/\s+(ON|Ontario)\b.*$/, "").replace(/\s+[CEW]\d\d$/, "").trim();
+        if (!/^[A-Za-z .'-]+$/.test(city)) continue;
+        let street = parts.join(", ");
+        const unit = unitFromStreet(street);
+        if (unit) {
+            const front = new RegExp("^(#|(Unit|Apt|Suite)\\s*)?" + unit + "\\s*-\\s*(?=\\d)", "i");
+            const end = new RegExp("[\\s,]*(#|Unit|Apt|Suite)?[\\s#.]*" + unit + "$", "i");
+            const middle = new RegExp("[\\s,]*(#|Unit|Apt|Suite)[\\s#.]*" + unit + "\\b", "i");
+            if (front.test(street)) street = street.replace(front, "");
+            else if (end.test(street)) street = street.replace(end, "");
+            else street = street.replace(middle, "");
+        }
+        return { address: street + ", " + city + ", ON" + (postal ? " " + postal : ""), unit: unit };
+    }
+    return null;
+}
+
+function addFromPaste() {
+    const pasteBox = document.getElementById("paste");
+    const lines = pasteBox.value.split(/\n|\t| [|·•] /).map(line => line.trim()).filter(line => line);
+    const place = findPastedAddress(lines);
+    if (!place) {
+        alert("I couldn't find the address in what you pasted. In REALM, press Cmd + A and Cmd + C on the listing, then paste again.");
+        return;
+    }
+    const showing = { address: place.address, location: place.address, unit: place.unit, ready: true };
+    for (const detail in pasteLabels) {
+        showing[detail] = findPasted(lines, pasteLabels[detail][0], pasteLabels[detail][1]);
+    }
+    const type = findPasted(lines, ["possession type"], /[a-z]/);
+    const date = showing["Possession Date"];
+    if (type !== "Not found" && type !== date) {
+        showing["Possession Date"] = date === "Not found" ? type : type + ", " + date;
+    }
+    showings.push(showing);
+    pasteBox.value = "";
+    drawList();
+}
+function drawList() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+        showRoute();
+            showMap();
+    for (const showing of showings) {
+        const item = document.createElement("li");
+
+        const title = document.createElement("h2");
+        title.textContent = (showing.unit ? "Unit " + showing.unit + " - " : "") + showing.address;
+        item.appendChild(title);
+                item.appendChild(makeTimes(showing));
+
+        if (showing.ready) {
+            const features = document.createElement("div");
+            features.className = "features";
+            for (const detail of details) {
+                const feature = document.createElement("p");
+                feature.textContent = detail;
+                const value = document.createElement("span");
+                value.textContent = showing[detail] || "?";
+                feature.appendChild(value);
+                features.appendChild(feature);
+            }
+            item.appendChild(features);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (showing.thumb) {
+            const thumb = makeButton("", () => openPdf(showing.pdf));
+            thumb.className = "thumb";
+            thumb.title = "Open the PDF";
+            thumb.appendChild(showing.thumb);
+            actions.appendChild(thumb);
+        }
+
+        const upload = document.createElement("input");
+        upload.type = "file";
+        upload.accept = ".pdf";
+        upload.onchange = () => readPdf(upload.files[0], showing)
+            .catch(() => alert("That file couldn't be read. Please choose the PDF from REALM."));
+        actions.appendChild(makeButton(showing.ready ? "Replace PDF" : "Upload PDF", () => upload.click()));
+
+        const remove = makeButton("Remove", () => removeShowing(showing));
+        remove.className = "remove";
+        actions.appendChild(remove);
+
+        item.appendChild(actions);
+                const next = showings[showings.indexOf(showing) + 1];
+        if (next) item.appendChild(makeLeg(showing, next));
+        list.appendChild(item);
+    }
+}
+</script>
+</body>
+</html>
